@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CollegeIQ — Your College Readiness Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#080c14;--surface:#0d1320;--surface2:#111827;--border:#1e2d45;--accent:#4f8ef7;--accent2:#a78bfa;--green:#34d399;--yellow:#fbbf24;--red:#f87171;--text:#e8edf5;--muted:#5a6a82;--card:#0f1928}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(79,142,247,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(79,142,247,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+.app{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:32px 20px 80px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:40px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.logo-text{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;letter-spacing:-0.5px}
+.logo-text span{color:var(--accent)}
+.tagline{font-size:12px;color:var(--muted)}
+.score-pill{background:linear-gradient(135deg,rgba(79,142,247,0.15),rgba(167,139,250,0.15));border:1px solid rgba(79,142,247,0.3);border-radius:50px;padding:8px 20px;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:var(--accent);display:flex;align-items:center;gap:8px}
+.score-pill .num{font-size:22px}
+.section-label{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(79,142,247,0.4),transparent)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:6px;letter-spacing:.02em}
+.field input,.field select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;padding:11px 14px;outline:none;transition:border-color .2s,box-shadow .2s;appearance:none}
+.field input:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,142,247,.12)}
+.field select option{background:#1a2235}
+.stat-card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center}
+.stat-val{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;line-height:1;margin-bottom:4px}
+.stat-label{font-size:11px;color:var(--muted);font-weight:500}
+.prog-wrap{margin:8px 0}
+.prog-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px}
+.prog-label .name{color:var(--text);font-weight:500}
+.prog-label .val{color:var(--muted)}
+.prog-bar{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;border-radius:99px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+.tier-card{border-radius:14px;padding:18px;border:1px solid;position:relative;overflow:hidden;transition:transform .2s}
+.tier-card:hover{transform:translateY(-2px)}
+.tier-name{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;margin-bottom:4px}
+.tier-examples{font-size:11px;color:var(--muted);margin-bottom:14px}
+.tier-score{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;line-height:1;margin-bottom:2px}
+.tier-verdict{font-size:12px;font-weight:600}
+.tier-reach{background:rgba(248,113,113,.06);border-color:rgba(248,113,113,.25)}
+.tier-reach .tier-score{color:var(--red)}
+.tier-target{background:rgba(251,191,36,.06);border-color:rgba(251,191,36,.25)}
+.tier-target .tier-score{color:var(--yellow)}
+.tier-likely{background:rgba(52,211,153,.06);border-color:rgba(52,211,153,.25)}
+.tier-likely .tier-score{color:var(--green)}
+.tier-safety{background:rgba(79,142,247,.06);border-color:rgba(79,142,247,.25)}
+.tier-safety .tier-score{color:var(--accent)}
+.action-item{display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:1px solid var(--border)}
+.action-item:last-child{border-bottom:none}
+.action-icon{width:34px;height:34px;flex-shrink:0;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.action-title{font-size:14px;font-weight:600;margin-bottom:3px}
+.action-desc{font-size:13px;color:var(--muted);line-height:1.5}
+.action-priority{margin-left:auto;flex-shrink:0;font-size:10px;font-weight:700;letter-spacing:.08em;padding:3px 8px;border-radius:99px;align-self:flex-start;margin-top:2px}
+.pri-high{background:rgba(248,113,113,.15);color:var(--red)}
+.pri-med{background:rgba(251,191,36,.15);color:var(--yellow)}
+.pri-low{background:rgba(52,211,153,.15);color:var(--green)}
+.score-center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 0}
+.score-ring{width:140px;height:140px;position:relative;margin-bottom:16px}
+.score-ring svg{transform:rotate(-90deg)}
+.score-ring .score-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800}
+.score-ring .score-num .big{font-size:36px;line-height:1}
+.score-ring .score-num .small{font-size:12px;color:var(--muted)}
+.score-grade{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin-bottom:4px}
+.score-desc{font-size:13px;color:var(--muted);max-width:200px;text-align:center;line-height:1.5}
+.calc-btn{width:100%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:white;border:none;border-radius:12px;padding:15px;font-family:'Syne',sans-serif;font-weight:700;font-size:15px;letter-spacing:.04em;cursor:pointer;margin-top:8px;transition:opacity .2s,transform .1s}
+.calc-btn:hover{opacity:.9;transform:translateY(-1px)}
+.calc-btn:active{transform:translateY(0)}
+.check-group{display:flex;flex-wrap:wrap;gap:8px}
+.check-chip{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:7px 12px;font-size:12px;cursor:pointer;transition:all .15s;user-select:none}
+.check-chip.on{background:rgba(79,142,247,.15);border-color:var(--accent);color:var(--accent);font-weight:600}
+.watermark{text-align:center;margin-top:48px;font-size:12px;color:var(--border);letter-spacing:.1em}
+.mb{margin-bottom:24px}
+@media(max-width:700px){.grid-2{grid-template-columns:1fr}.grid-3{grid-template-columns:1fr 1fr}.grid-4{grid-template-columns:1fr 1fr}.header{flex-direction:column;gap:16px;text-align:center}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">&#127891;</div>
+    <div>
+      <div class="logo-text">College<span>IQ</span></div>
+      <div class="tagline">Your personal college readiness dashboard</div>
+    </div>
+  </div>
+  <div class="score-pill">Overall Score &nbsp;<span class="num" id="header-score">--</span></div>
+</div>
+
+<div class="section-label">Your Academic Profile</div>
+<div class="card mb">
+  <div class="grid-2">
+    <div>
+      <div class="field"><label>Current GPA (Unweighted, out of 4.0)</label><input type="number" id="gpa" min="0" max="4" step="0.01" placeholder="e.g. 3.7" oninput="autoCalc()"/></div>
+      <div class="field"><label>Weighted GPA (if applicable, out of 5.0)</label><input type="number" id="wgpa" min="0" max="5" step="0.01" placeholder="e.g. 4.2" oninput="autoCalc()"/></div>
+      <div class="field"><label>SAT Score (leave blank if not taken)</label><input type="number" id="sat" min="400" max="1600" placeholder="e.g. 1280" oninput="autoCalc()"/></div>
+      <div class="field"><label>ACT Score (leave blank if not taken)</label><input type="number" id="act" min="1" max="36" placeholder="e.g. 28" oninput="autoCalc()"/></div>
+    </div>
+    <div>
+      <div class="field"><label>Current Grade (Year)</label><select id="grade" onchange="autoCalc()"><option value="">Select...</option><option value="9">9th Grade (Freshman)</option><option value="10">10th Grade (Sophomore)</option><option value="11">11th Grade (Junior)</option><option value="12">12th Grade (Senior)</option></select></div>
+      <div class="field"><label>Number of AP / IB Courses Taken or Enrolled</label><select id="aps" onchange="autoCalc()"><option value="0">0 -- None</option><option value="1">1-2</option><option value="2">3-5</option><option value="3">6-9</option><option value="4">10+</option></select></div>
+      <div class="field"><label>Class Rank (approximate)</label><select id="rank" onchange="autoCalc()"><option value="">Not ranked / Unknown</option><option value="5">Top 5%</option><option value="10">Top 10%</option><option value="25">Top 25%</option><option value="50">Top 50%</option><option value="75">Bottom 50%</option></select></div>
+      <div class="field"><label>First Generation College Student?</label><select id="firstgen" onchange="autoCalc()"><option value="0">No</option><option value="1">Yes</option></select></div>
+    </div>
+  </div>
+</div>
+
+<div class="section-label">Extracurriculars and Activities</div>
+<div class="card mb">
+  <div class="field">
+    <label>Select all that apply to you</label>
+    <div class="check-group" id="ecs">
+      <div class="check-chip" data-val="sport_varsity" onclick="toggleChip(this)">&#127939; Varsity Sport</div>
+      <div class="check-chip" data-val="sport_captain" onclick="toggleChip(this)">&#127941; Team Captain</div>
+      <div class="check-chip" data-val="club_officer" onclick="toggleChip(this)">&#128203; Club Officer/President</div>
+      <div class="check-chip" data-val="student_gov" onclick="toggleChip(this)">&#127963; Student Government</div>
+      <div class="check-chip" data-val="volunteer" onclick="toggleChip(this)">&#129309; Volunteer Work</div>
+      <div class="check-chip" data-val="job" onclick="toggleChip(this)">&#128188; Part-Time Job</div>
+      <div class="check-chip" data-val="arts" onclick="toggleChip(this)">&#127912; Arts / Music / Theater</div>
+      <div class="check-chip" data-val="science_comp" onclick="toggleChip(this)">&#128300; Science / Math Competition</div>
+      <div class="check-chip" data-val="national_award" onclick="toggleChip(this)">&#127942; National Award / Honor</div>
+      <div class="check-chip" data-val="research" onclick="toggleChip(this)">&#128202; Independent Research</div>
+      <div class="check-chip" data-val="entrepreneur" onclick="toggleChip(this)">&#128161; Started a Business/Project</div>
+      <div class="check-chip" data-val="d1_potential" onclick="toggleChip(this)">&#11088; D1 Athletic Potential</div>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="field"><label>Years of primary extracurricular involvement</label><select id="ec_years" onchange="autoCalc()"><option value="1">Less than 1 year</option><option value="2">1-2 years</option><option value="3" selected>3 years</option><option value="4">4 years (all of high school)</option></select></div>
+    <div class="field"><label>Community service hours (total)</label><select id="service" onchange="autoCalc()"><option value="0">0 hours</option><option value="1">1-25 hours</option><option value="2">26-100 hours</option><option value="3">100+ hours</option></select></div>
+  </div>
+</div>
+
+<div class="section-label">Essays, Recommendations and Other Factors</div>
+<div class="card mb">
+  <div class="grid-3">
+    <div class="field"><label>Essay Strength (self-assess)</label><select id="essay" onchange="autoCalc()"><option value="1">Not started</option><option value="2">Draft written</option><option value="3">Solid / reviewed</option><option value="4">Exceptional / unique story</option></select></div>
+    <div class="field"><label>Teacher Recommendations</label><select id="recs" onchange="autoCalc()"><option value="1">None secured yet</option><option value="2">Average / generic expected</option><option value="3">Strong / know teachers well</option><option value="4">Exceptional advocates</option></select></div>
+    <div class="field"><label>Target School Type</label><select id="target" onchange="autoCalc()"><option value="any">Open to anything</option><option value="ivy">Ivy / Elite only</option><option value="t20">Top 20</option><option value="state">State / Public</option></select></div>
+  </div>
+  <button class="calc-btn" onclick="calculate()">&#9889; Calculate My College Readiness Score</button>
+</div>
+
+<div id="results" style="display:none">
+  <div class="section-label">Your Readiness Score</div>
+  <div class="grid-2 mb">
+    <div class="card">
+      <div class="score-center">
+        <div class="score-ring">
+          <svg width="140" height="140" viewBox="0 0 140 140">
+            <circle cx="70" cy="70" r="58" fill="none" stroke="#1e2d45" stroke-width="12"/>
+            <circle cx="70" cy="70" r="58" fill="none" stroke="url(#sg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="364.4" id="score-arc" stroke-dashoffset="364.4"/>
+            <defs><linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#4f8ef7"/><stop offset="100%" style="stop-color:#a78bfa"/></linearGradient></defs>
+          </svg>
+          <div class="score-num"><div class="big" id="score-display">0</div><div class="small">/ 100</div></div>
+        </div>
+        <div class="score-grade" id="score-grade">--</div>
+        <div class="score-desc" id="score-desc">--</div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:13px;margin-bottom:16px;color:var(--muted)">SCORE BREAKDOWN</div>
+      <div id="breakdown"></div>
+    </div>
+  </div>
+
+  <div class="section-label">College Tier Match</div>
+  <div class="grid-4 mb" id="tiers"></div>
+
+  <div class="section-label">Your Academic Stats at a Glance</div>
+  <div class="grid-4 mb" id="stat-cards"></div>
+
+  <div class="section-label">Your Personal Action Plan</div>
+  <div class="card" id="action-plan"></div>
+</div>
+
+<div class="watermark">COLLEGEIQ &middot; BUILT FOR STUDENT SUCCESS</div>
+</div>
+
+<script>
+var chips=new Set();
+function toggleChip(el){var v=el.dataset.val;if(chips.has(v)){chips.delete(v);el.classList.remove('on')}else{chips.add(v);el.classList.add('on')}autoCalc()}
+function autoCalc(){if(document.getElementById('results').style.display!=='none')calculate()}
+function getVal(id){return parseFloat(document.getElementById(id).value)||0}
+function getSel(id){return parseFloat(document.getElementById(id).value)||0}
+
+function calculate(){
+  var gpa=getVal('gpa'),wgpa=getVal('wgpa'),sat=getVal('sat'),act=getVal('act');
+  var aps=getSel('aps'),rank=getSel('rank');
+  var grade=parseInt(document.getElementById('grade').value)||11;
+  var ecYears=getSel('ec_years'),service=getSel('service');
+  var essay=getSel('essay'),recs=getSel('recs'),firstgen=getSel('firstgen');
+  if(!gpa){alert('Please enter your GPA first!');return}
+
+  var gpaScore=0;
+  if(gpa>=3.9)gpaScore=30;else if(gpa>=3.7)gpaScore=26;else if(gpa>=3.5)gpaScore=22;
+  else if(gpa>=3.2)gpaScore=17;else if(gpa>=3.0)gpaScore=13;else if(gpa>=2.7)gpaScore=9;else gpaScore=5;
+  if(wgpa>=4.5)gpaScore=Math.min(30,gpaScore+3);else if(wgpa>=4.2)gpaScore=Math.min(30,gpaScore+2);
+
+  var testScore=0,effectiveSAT=sat;
+  if(!sat&&act){var m={36:1600,35:1540,34:1500,33:1460,32:1430,31:1400,30:1370,29:1340,28:1310,27:1280,26:1240,25:1210,24:1180,23:1140,22:1110,21:1080,20:1040,19:1010,18:970,17:930,16:890,15:850};effectiveSAT=m[Math.round(act)]||act*43}
+  if(effectiveSAT>=1500)testScore=20;else if(effectiveSAT>=1400)testScore=17;else if(effectiveSAT>=1300)testScore=14;
+  else if(effectiveSAT>=1200)testScore=11;else if(effectiveSAT>=1100)testScore=8;else if(effectiveSAT>=1000)testScore=5;
+  else if(effectiveSAT>0)testScore=3;else testScore=8;
+
+  var rigorScore=[0,4,8,12,15][aps]||0;
+  if(rank==5)rigorScore=Math.min(15,rigorScore+2);else if(rank==10)rigorScore=Math.min(15,rigorScore+1);
+
+  var ecScore=0;
+  if(chips.has('sport_varsity'))ecScore+=3;if(chips.has('sport_captain'))ecScore+=3;
+  if(chips.has('club_officer'))ecScore+=3;if(chips.has('student_gov'))ecScore+=2;
+  if(chips.has('volunteer'))ecScore+=2;if(chips.has('job'))ecScore+=1;
+  if(chips.has('arts'))ecScore+=2;if(chips.has('science_comp'))ecScore+=3;
+  if(chips.has('national_award'))ecScore+=4;if(chips.has('research'))ecScore+=3;
+  if(chips.has('entrepreneur'))ecScore+=3;if(chips.has('d1_potential'))ecScore+=4;
+  ecScore=Math.min(20,ecScore);ecScore+=Math.min(3,ecYears-1);ecScore+=service;ecScore=Math.min(20,ecScore);
+
+  var softScore=Math.min(15,(essay-1)*3+(recs-1)*3+(firstgen*3));
+  var total=Math.round(Math.min(100,gpaScore+testScore+rigorScore+ecScore+softScore));
+
+  function tierChance(tier){
+    var t={ivy:[90,80,65,50,35,20,10],t20:[92,84,72,58,42,28,15],t50:[97,93,87,78,65,50,35],state:[99,97,93,88,80,70,55]};
+    var b=[95,85,75,65,55,45,0],tr=t[tier];
+    for(var i=0;i<b.length;i++){if(total>=b[i]){var hi=i===0?100:b[i-1],lo=b[i],pct=(total-lo)/(hi-lo),hiT=i===0?100:tr[i-1],loT=tr[i];return Math.round(loT+pct*(hiT-loT))}}
+    return tr[tr.length-1];
+  }
+
+  var grade_label,desc;
+  if(total>=88){grade_label='Elite Candidate &#128293;';desc='You are competitive at top schools. Focus on your narrative and reach for any school.'}
+  else if(total>=75){grade_label='Strong Candidate &#11088;';desc='You are above average at most schools. Targeted effort on tests and essays will move you up.'}
+  else if(total>=60){grade_label='Solid Candidate &#128200;';desc='You are on track. Improving your weakest areas could significantly open up your options.'}
+  else if(total>=45){grade_label='Developing &#128736;';desc='Real opportunity to improve before applications. Focus on the action plan below.'}
+  else{grade_label='Early Stage &#127807;';desc='You have time to build your profile. Start executing the plan below now.'}
+
+  document.getElementById('results').style.display='block';
+  var arc=document.getElementById('score-arc');
+  setTimeout(function(){arc.style.transition='stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1)';arc.style.strokeDashoffset=364.4-(total/100)*364.4},100);
+  var cur=0,iv=setInterval(function(){cur=Math.min(total,cur+2);document.getElementById('score-display').textContent=cur;document.getElementById('header-score').textContent=cur;if(cur>=total)clearInterval(iv)},20);
+  document.getElementById('score-grade').innerHTML=grade_label;
+  document.getElementById('score-desc').textContent=desc;
+
+  var bItems=[{name:'GPA & Academics',score:gpaScore,max:30,color:'#4f8ef7'},{name:'Test Scores',score:testScore,max:20,color:'#a78bfa'},{name:'Course Rigor',score:rigorScore,max:15,color:'#34d399'},{name:'Extracurriculars',score:ecScore,max:20,color:'#fbbf24'},{name:'Essays & Recs',score:softScore,max:15,color:'#f87171'}];
+  document.getElementById('breakdown').innerHTML=bItems.map(function(item){return'<div class="prog-wrap"><div class="prog-label"><span class="name">'+item.name+'</span><span class="val">'+item.score+' / '+item.max+'</span></div><div class="prog-bar"><div class="prog-fill" style="width:'+((item.score/item.max)*100)+'%;background:'+item.color+'"></div></div></div>'}).join('');
+
+  var ivyP=tierChance('ivy'),t20P=tierChance('t20'),t50P=tierChance('t50'),stateP=tierChance('state');
+  function vl(p){if(p>=70)return['&#129001; Strong Match','var(--green)'];if(p>=40)return['&#128993; Possible','var(--yellow)'];if(p>=20)return['&#129000; Reach','var(--yellow)'];return['&#128308; Long Shot','var(--red)']}
+  var tiers=[{cls:'tier-reach',name:'Ivy / Elite',ex:'Harvard, MIT, Stanford, Princeton',p:ivyP},{cls:'tier-target',name:'Top 20',ex:'NYU, Georgetown, Tufts, BC',p:t20P},{cls:'tier-likely',name:'Top 50',ex:'Northeastern, UVM, UNH, URI',p:t50P},{cls:'tier-safety',name:'State / Safety',ex:'UMass, State Schools, Commuter',p:stateP}];
+  document.getElementById('tiers').innerHTML=tiers.map(function(t){var v=vl(t.p);return'<div class="tier-card '+t.cls+'"><div class="tier-name">'+t.name+'</div><div class="tier-examples">'+t.ex+'</div><div class="tier-score">'+t.p+'%</div><div class="tier-verdict" style="color:'+v[1]+'">'+v[0]+'</div></div>'}).join('');
+
+  var satD=sat?sat:(act?act+' ACT':'Not taken'),gpaD=gpa?gpa.toFixed(2):'--';
+  document.getElementById('stat-cards').innerHTML='<div class="stat-card"><div class="stat-val" style="color:var(--accent)">'+gpaD+'</div><div class="stat-label">Unweighted GPA</div></div><div class="stat-card"><div class="stat-val" style="color:var(--accent2)">'+satD+'</div><div class="stat-label">Test Score</div></div><div class="stat-card"><div class="stat-val" style="color:var(--green)">'+(([0,1,3,6,10][aps]||0)+'+')+' </div><div class="stat-label">AP/IB Courses</div></div><div class="stat-card"><div class="stat-val" style="color:var(--yellow)">'+chips.size+'</div><div class="stat-label">EC Activities</div></div>';
+
+  var actions=[];
+  if(gpa<3.5)actions.push({icon:'&#128218;',bg:'rgba(79,142,247,.15)',title:'Raise Your GPA',desc:'Your GPA is your #1 lever. Even moving from 3.2 to 3.5 significantly changes your tier match. Go to office hours, get tutoring, and prioritize your hardest classes.',pri:'HIGH'});
+  if(effectiveSAT<1300&&effectiveSAT>0)actions.push({icon:'&#9998;',bg:'rgba(167,139,250,.15)',title:'Retake Your SAT/ACT',desc:'Your current score is below competitive range for Top 20 schools. Khan Academy SAT prep is free and proven. Aim for '+(effectiveSAT<1200?'1200+':'1350+')+'  on your next attempt.',pri:'HIGH'});
+  if(!sat&&!act)actions.push({icon:'&#128221;',bg:'rgba(251,191,36,.15)',title:'Take the SAT or ACT',desc:"You haven't taken a standardized test yet. Even test-optional schools look favorably on strong scores. Schedule your first attempt and start prep now.",pri:'HIGH'});
+  if(aps<2)actions.push({icon:'&#127891;',bg:'rgba(52,211,153,.15)',title:'Add More Rigorous Courses',desc:'Top colleges want to see you challenge yourself. Enroll in AP, IB, or Honors courses. Even 2-3 APs shows you can handle college-level work.',pri:aps===0?'HIGH':'MED'});
+  if(ecScore<12)actions.push({icon:'&#127942;',bg:'rgba(248,113,113,.15)',title:'Deepen Your Extracurriculars',desc:'Colleges want depth over breadth. Pick 2-3 activities and go all in. Get a leadership role, compete at a higher level, or start something new. Quality beats a long list.',pri:'MED'});
+  if(essay<3)actions.push({icon:'&#9997;',bg:'rgba(79,142,247,.12)',title:'Start Working on Your Essays Now',desc:'Your Common App essay is your biggest chance to stand out as a person, not just a GPA. Start brainstorming unique stories only you could tell. Give yourself at least 3 months.',pri:essay<2?'HIGH':'MED'});
+  if(recs<3)actions.push({icon:'&#129309;',bg:'rgba(167,139,250,.12)',title:'Build Relationships for Recommendations',desc:'Your strongest recs come from teachers who actually know you. Show up more in class, go to office hours, make an impression especially in junior year.',pri:'MED'});
+  if(service<2)actions.push({icon:'&#128170;',bg:'rgba(52,211,153,.12)',title:'Increase Community Service Hours',desc:'Meaningful community involvement shows character beyond academics. Find something aligned with your interests.',pri:'LOW'});
+  if(grade<=10)actions.push({icon:'&#9200;',bg:'rgba(251,191,36,.12)',title:'You Have Time -- Use It Strategically',desc:'You are in '+({9:'9th',10:'10th',11:'11th',12:'12th'}[grade])+' grade. Every semester still counts. The decisions you make now directly shape your senior year application.',pri:'LOW'});
+  if(actions.length===0)actions.push({icon:'&#128293;',bg:'rgba(79,142,247,.15)',title:'Keep Executing',desc:'Your profile is strong. At this level, differentiation comes from your essay story and how clearly your application has a narrative thread.',pri:'LOW'});
+
+  document.getElementById('action-plan').innerHTML=actions.map(function(a){return'<div class="action-item"><div class="action-icon" style="background:'+a.bg+'">'+a.icon+'</div><div style="flex:1"><div class="action-title">'+a.title+'</div><div class="action-desc">'+a.desc+'</div></div><div class="action-priority pri-'+a.pri.toLowerCase()+'">'+a.pri+'</div></div>'}).join('');
+  document.getElementById('results').scrollIntoView({behavior:'smooth',block:'start'});
+}
+</script>
+</body>
+</html>
